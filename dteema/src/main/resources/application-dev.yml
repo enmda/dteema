@@ -24,7 +24,7 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.xml
     enabled: true
-    drop-first: true  # Set to true ONLY in dev if you want fresh DB on each start
+    drop-first: false  # Set to true ONLY in dev if you want fresh DB on each start
     default-schema: public
   
   # Kafka Configuration
