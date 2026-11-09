@@ -1,5 +1,11 @@
 databaseChangeLog:
   - changeSet:
+      id: normalize existing usernames and emails
+      author: enmda
+      changes:
+        - sql:
+            sql: UPDATE users SET username = LOWER(TRIM(username)), email = LOWER(TRIM(email))
+  - changeSet:
       id: add unique restriction to users
       author: enmda
       changes:
@@ -11,6 +17,15 @@ databaseChangeLog:
             tableName: users
             columnNames: email
             constraintName: uk_user_email
-
-
-
+  - changeSet:
+      id: require username and email
+      author: enmda
+      changes:
+        - addNotNullConstraint:
+            tableName: users
+            columnName: username
+            columnDataType: VARCHAR(255)
+        - addNotNullConstraint:
+            tableName: users
+            columnName: email
+            columnDataType: VARCHAR(255)

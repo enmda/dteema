@@ -74,7 +74,8 @@ public class ChatService {
             throw new ChatSessionUnauthorizedException("Join the chat session before sending messages");
         }
 
-        Message message = messageRepository.save(Message.builder()
+        // Flush so Hibernate fills in createdAt before it is returned.
+        Message message = messageRepository.saveAndFlush(Message.builder()
                 .session(session)
                 .sender(sender)
                 .content(content.trim())

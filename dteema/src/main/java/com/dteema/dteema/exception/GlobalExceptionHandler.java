@@ -6,10 +6,12 @@ import org.hibernate.sql.ast.tree.expression.Collation;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,6 +30,16 @@ public class GlobalExceptionHandler {
 
 
         return ResponseEntity.badRequest().body(ErrorResponse.builder().error(String.join(",", errors)).status(HttpStatus.BAD_REQUEST).build());
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<?> handleUnreadableBody(HttpMessageNotReadableException exception){
+        return ResponseEntity.badRequest().body(ErrorResponse.builder().error("Request body is missing or malformed").status(HttpStatus.BAD_REQUEST).build());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<?> handleTypeMismatch(MethodArgumentTypeMismatchException exception){
+        return ResponseEntity.badRequest().body(ErrorResponse.builder().error("Invalid value for " + exception.getName()).status(HttpStatus.BAD_REQUEST).build());
     }
 
     @ExceptionHandler(GlobalException.class)

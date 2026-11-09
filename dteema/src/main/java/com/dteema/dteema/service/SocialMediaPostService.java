@@ -26,7 +26,8 @@ public class SocialMediaPostService {
     public SocialMediaPostResponse createPost(CreateSocialMediaPostRequest request, User author) {
         SocialMediaPost post = socialMediaPostMapper.toModel(request, author);
 
-        return socialMediaPostMapper.toResponse(socialMediaPostRepository.save(post));
+        // Flush so Hibernate fills in the timestamps before they are returned.
+        return socialMediaPostMapper.toResponse(socialMediaPostRepository.saveAndFlush(post));
     }
 
     @Transactional(readOnly = true)
