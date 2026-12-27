@@ -3,8 +3,8 @@ package com.dteema.dteema.service;
 import com.dteema.dteema.exception.RefreshTokenException;
 import com.dteema.dteema.model.RefreshToken;
 import com.dteema.dteema.model.User;
+import com.dteema.dteema.model.device.Device;
 import com.dteema.dteema.repository.RefreshTokenRepository;
-import com.dteema.dteema.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -22,7 +22,6 @@ public class RefreshTokenService {
     private Long refreshTokenDurationMs;
 
     private final RefreshTokenRepository refreshTokenRepository;
-    private final UserRepository userRepository;
 
 
     public Optional<RefreshToken> findByToken(String token) {
@@ -30,17 +29,17 @@ public class RefreshTokenService {
     }
 
 
+    /** Each login gets its own token, so a user can stay logged in on several devices. */
     @Transactional
-    public RefreshToken createRefreshToken(UUID userId, String deviceInfo, String ipAddress) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        // Delete old refresh token if exists (one token per user)
-        refreshTokenRepository.findByUser(user)
-                .ifPresent(refreshTokenRepository::delete);
+    public RefreshToken createRefreshToken(User user, Device device, String deviceInfo, String ipAddress) {
+        refreshTokenRepository.deleteExpiredTokensOfUser(user, Instant.now());
+        if (device != null) {
+            refreshTokenRepository.deleteByDevice(device);
+        }
 
         RefreshToken refreshToken = RefreshToken.builder()
                 .user(user)
+                .device(device)
                 .token(UUID.randomUUID().toString())
                 .expiryDate(Instant.now().plusMillis(refreshTokenDurationMs))
                 .deviceInfo(deviceInfo)
@@ -49,7 +48,6 @@ public class RefreshTokenService {
 
         return refreshTokenRepository.save(refreshToken);
     }
-
 
     public RefreshToken verifyExpiration(RefreshToken token) {
         if (token.isExpired()) {
@@ -60,13 +58,9 @@ public class RefreshTokenService {
     }
 
 
-    @Transactional
-    public int deleteByUserId(UUID userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        return refreshTokenRepository.deleteByUser(user);
+    public void delete(RefreshToken token) {
+        refreshTokenRepository.delete(token);
     }
-
 
     @Transactional
     public int deleteExpiredTokens() {

@@ -16,7 +16,7 @@ class ErrorStatusIntegrationTest extends IntegrationTestBase {
 
     @Test
     void invalidIdInPathReturns400() throws Exception {
-        HttpResponse<String> response = get("/api/chat/sessions/not-a-uuid/messages", newUserToken());
+        HttpResponse<String> response = get("/api/chat/sessions/not-a-uuid/devices", newUserToken());
 
         assertThat(response.statusCode()).isEqualTo(400);
     }
@@ -33,7 +33,7 @@ class ErrorStatusIntegrationTest extends IntegrationTestBase {
 
     @Test
     void missingChatSessionReturns404() throws Exception {
-        String path = "/api/chat/sessions/" + UUID.randomUUID() + "/messages";
+        String path = "/api/chat/sessions/" + UUID.randomUUID() + "/devices";
 
         assertThat(get(path, newUserToken()).statusCode()).isEqualTo(404);
     }
@@ -42,7 +42,7 @@ class ErrorStatusIntegrationTest extends IntegrationTestBase {
     void readingAnotherUsersChatReturns403() throws Exception {
         String sessionId = body(post("/api/chat/sessions", "", newUserToken())).get("sessionId").asString();
 
-        HttpResponse<String> response = get("/api/chat/sessions/" + sessionId + "/messages", newUserToken());
+        HttpResponse<String> response = get("/api/chat/sessions/" + sessionId + "/devices", newUserToken());
 
         assertThat(response.statusCode()).isEqualTo(403);
     }

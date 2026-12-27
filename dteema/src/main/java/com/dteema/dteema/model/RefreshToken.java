@@ -1,5 +1,6 @@
 package com.dteema.dteema.model;
 
+import com.dteema.dteema.model.device.Device;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -21,6 +22,11 @@ public class RefreshToken {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    /** Null until the login registers a device for encrypted chat. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "device_id")
+    private Device device;
 
     @Column(nullable = false, unique = true)
     private String token;

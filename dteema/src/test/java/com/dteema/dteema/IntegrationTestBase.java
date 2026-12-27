@@ -52,6 +52,10 @@ abstract class IntegrationTestBase {
         return send(request(path, token).GET());
     }
 
+    HttpResponse<String> delete(String path, String token) throws Exception {
+        return send(request(path, token).DELETE());
+    }
+
     JsonNode body(HttpResponse<String> response) {
         return json.readTree(response.body());
     }

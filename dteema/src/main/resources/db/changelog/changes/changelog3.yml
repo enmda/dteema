@@ -1,0 +1,120 @@
+databaseChangeLog:
+  - changeSet:
+      id: create user devices
+      author: enmda
+      changes:
+        - createTable:
+            tableName: user_devices
+            columns:
+              - column: {name: id, type: UUID, constraints: {primaryKey: true, primaryKeyName: pk_user_devices, nullable: false}}
+              - column: {name: user_id, type: UUID, constraints: {nullable: false}}
+              - column: {name: name, type: VARCHAR(100)}
+              - column: {name: identity_key, type: VARCHAR(64), constraints: {nullable: false}}
+              - column: {name: signing_key, type: VARCHAR(64), constraints: {nullable: false}}
+              - column: {name: fallback_key_id, type: VARCHAR(64), constraints: {nullable: false}}
+              - column: {name: fallback_key, type: VARCHAR(64), constraints: {nullable: false}}
+              - column: {name: fallback_key_signature, type: VARCHAR(128), constraints: {nullable: false}}
+              - column: {name: created_at, type: TIMESTAMP WITH TIME ZONE, constraints: {nullable: false}}
+              - column: {name: revoked_at, type: TIMESTAMP WITH TIME ZONE}
+        - addForeignKeyConstraint:
+            baseTableName: user_devices
+            baseColumnNames: user_id
+            constraintName: fk_user_devices_user
+            referencedTableName: users
+            referencedColumnNames: id
+        - createIndex:
+            tableName: user_devices
+            indexName: idx_user_devices_user_id
+            columns:
+              - column: {name: user_id}
+  - changeSet:
+      id: create device one time keys
+      author: enmda
+      changes:
+        - createTable:
+            tableName: device_one_time_keys
+            columns:
+              - column: {name: id, type: UUID, constraints: {primaryKey: true, primaryKeyName: pk_device_one_time_keys, nullable: false}}
+              - column: {name: device_id, type: UUID, constraints: {nullable: false}}
+              - column: {name: key_id, type: VARCHAR(64), constraints: {nullable: false}}
+              - column: {name: public_key, type: VARCHAR(64), constraints: {nullable: false}}
+              - column: {name: signature, type: VARCHAR(128), constraints: {nullable: false}}
+        - addUniqueConstraint:
+            tableName: device_one_time_keys
+            columnNames: device_id, key_id
+            constraintName: uk_device_one_time_keys_device_key
+        - addForeignKeyConstraint:
+            baseTableName: device_one_time_keys
+            baseColumnNames: device_id
+            constraintName: fk_device_one_time_keys_device
+            referencedTableName: user_devices
+            referencedColumnNames: id
+  - changeSet:
+      id: create message envelopes
+      author: enmda
+      changes:
+        - createTable:
+            tableName: message_envelopes
+            columns:
+              - column: {name: id, type: UUID, constraints: {primaryKey: true, primaryKeyName: pk_message_envelopes, nullable: false}}
+              - column: {name: message_id, type: UUID, constraints: {nullable: false}}
+              - column: {name: session_id, type: UUID, constraints: {nullable: false}}
+              - column: {name: sender_device_id, type: UUID, constraints: {nullable: false}}
+              - column: {name: recipient_device_id, type: UUID, constraints: {nullable: false}}
+              - column: {name: type, type: INTEGER, constraints: {nullable: false}}
+              - column: {name: ciphertext, type: TEXT, constraints: {nullable: false}}
+              - column: {name: created_at, type: TIMESTAMP WITH TIME ZONE, constraints: {nullable: false}}
+        - addUniqueConstraint:
+            tableName: message_envelopes
+            columnNames: sender_device_id, message_id, recipient_device_id
+            constraintName: uk_message_envelopes_message_recipient
+        - addForeignKeyConstraint:
+            baseTableName: message_envelopes
+            baseColumnNames: session_id
+            constraintName: fk_message_envelopes_session
+            referencedTableName: sessions
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: message_envelopes
+            baseColumnNames: sender_device_id
+            constraintName: fk_message_envelopes_sender_device
+            referencedTableName: user_devices
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: message_envelopes
+            baseColumnNames: recipient_device_id
+            constraintName: fk_message_envelopes_recipient_device
+            referencedTableName: user_devices
+            referencedColumnNames: id
+        - createIndex:
+            tableName: message_envelopes
+            indexName: idx_message_envelopes_recipient_created_at
+            columns:
+              - column: {name: recipient_device_id}
+              - column: {name: created_at}
+  - changeSet:
+      id: link refresh tokens to devices
+      author: enmda
+      changes:
+        - addColumn:
+            tableName: refresh_tokens
+            columns:
+              - column: {name: device_id, type: UUID}
+        - addForeignKeyConstraint:
+            baseTableName: refresh_tokens
+            baseColumnNames: device_id
+            constraintName: fk_refresh_tokens_device
+            referencedTableName: user_devices
+            referencedColumnNames: id
+  # The app no longer uses this plain-text table. If it holds messages it is kept, so nothing is lost silently.
+  - changeSet:
+      id: drop plain text messages table if empty
+      author: enmda
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: 0
+            sql: SELECT COUNT(*) FROM messages
+      changes:
+        - dropTable:
+            tableName: messages

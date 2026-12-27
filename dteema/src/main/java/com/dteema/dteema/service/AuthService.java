@@ -10,6 +10,7 @@ import com.dteema.dteema.exception.RefreshTokenException;
 import com.dteema.dteema.model.RefreshToken;
 import com.dteema.dteema.model.Role;
 import com.dteema.dteema.model.User;
+import com.dteema.dteema.model.device.Device;
 import com.dteema.dteema.repository.UserRepository;
 import com.dteema.dteema.security.JwtService;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +40,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
+    private final DeviceService deviceService;
 
     @Transactional
     public void register(RegisterRequest request, String deviceInfo, String ipAddress) {
@@ -82,8 +84,13 @@ public class AuthService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new GlobalException(HttpStatus.UNAUTHORIZED, "Invalid username or password"));
 
+        Device device = request.getDeviceId() == null
+                ? null
+                : deviceService.getActiveDevice(request.getDeviceId(), user);
+
         RefreshToken refreshToken = refreshTokenService.createRefreshToken(
-                user.getId(),
+                user,
+                device,
                 deviceInfo,
                 ipAddress
         );
@@ -108,7 +115,7 @@ public class AuthService {
     @Transactional
     public void logout(RefreshTokenRequest request) {
         refreshTokenService.findByToken(request.getRefreshToken())
-                .ifPresent(token -> refreshTokenService.deleteByUserId(token.getUser().getId()));
+                .ifPresent(refreshTokenService::delete);
     }
 
     private String normalize(String value) {

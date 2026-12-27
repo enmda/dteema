@@ -7,5 +7,6 @@
 
     <include file="db/changelog/changes/changelog1.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/changes/changelog2.yml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/changes/changelog3.yml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

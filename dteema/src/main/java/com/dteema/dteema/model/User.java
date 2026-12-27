@@ -1,7 +1,6 @@
 package com.dteema.dteema.model;
 
 
-import com.dteema.dteema.model.chatting.Message;
 import com.dteema.dteema.model.chatting.Session;
 import com.dteema.dteema.model.chatting.SessionParticipant;
 import jakarta.persistence.*;
@@ -64,10 +63,6 @@ public class User implements UserDetails {
     @OneToMany(mappedBy = "user")
     @Builder.Default
     private Set<SessionParticipant> sessionParticipants = new HashSet<>();
-
-    @OneToMany(mappedBy = "sender")
-    @Builder.Default
-    private Set<Message> sentMessages = new HashSet<>();
 
     @Override
     public boolean isAccountNonExpired() {
