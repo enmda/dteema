@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- logicalFilePath keeps the path recorded before this file moved to changes/.
-     Liquibase identifies a changeset by id + author + path; without this it re-runs them. -->
+<!-- Do not change logicalFilePath: Liquibase would re-run these changesets -->
 <databaseChangeLog
     logicalFilePath="db/changelog/changelog1.xml"
     xmlns="http://www.liquibase.org/xml/ns/dbchangelog"

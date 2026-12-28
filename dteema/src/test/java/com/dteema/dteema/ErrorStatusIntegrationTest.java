@@ -28,7 +28,7 @@ class ErrorStatusIntegrationTest extends IntegrationTestBase {
 
     @Test
     void wrongHttpMethodWithValidTokenReturns405() throws Exception {
-        assertThat(get("/api/chat/sessions", newUserToken()).statusCode()).isEqualTo(405);
+        assertThat(delete("/api/chat/sessions", newUserToken()).statusCode()).isEqualTo(405);
     }
 
     @Test

@@ -8,7 +8,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.Instant;
 import java.util.UUID;
 
-/** One browser or app install. Only public keys are stored; private keys never leave the device. */
+// Public keys only
 @Entity
 @Table(name = "user_devices")
 @Getter
@@ -28,11 +28,11 @@ public class Device {
 
     private String name;
 
-    /** Curve25519 key, base64. */
+    // Curve25519
     @Column(name = "identity_key", nullable = false, updatable = false)
     private String identityKey;
 
-    /** Ed25519 key that signs the one-time and fallback keys, base64. */
+    // Ed25519
     @Column(name = "signing_key", nullable = false, updatable = false)
     private String signingKey;
 

@@ -29,7 +29,6 @@ public class RefreshTokenService {
     }
 
 
-    /** Each login gets its own token, so a user can stay logged in on several devices. */
     @Transactional
     public RefreshToken createRefreshToken(User user, Device device, String deviceInfo, String ipAddress) {
         refreshTokenRepository.deleteExpiredTokensOfUser(user, Instant.now());

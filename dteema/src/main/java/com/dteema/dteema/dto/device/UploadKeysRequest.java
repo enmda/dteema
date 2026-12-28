@@ -11,7 +11,7 @@ public record UploadKeysRequest(
         @Size(max = 100, message = "At most 100 one-time keys can be uploaded at once")
         List<@NotNull(message = "One-time key must not be null") @Valid SignedKeyRequest> oneTimeKeys,
 
-        /** Optional: replaces the current fallback key. */
+        // Optional
         @Valid
         SignedKeyRequest fallbackKey
 ) {

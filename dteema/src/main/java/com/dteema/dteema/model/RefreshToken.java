@@ -23,7 +23,7 @@ public class RefreshToken {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    /** Null until the login registers a device for encrypted chat. */
+    // Null until a device is registered
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "device_id")
     private Device device;
@@ -37,14 +37,12 @@ public class RefreshToken {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    // Optional: Track device/IP for security
     @Column(name = "device_info")
     private String deviceInfo;
 
     @Column(name = "ip_address", length = 45)
     private String ipAddress;
 
-    // Check if token is expired
     public boolean isExpired() {
         return Instant.now().isAfter(expiryDate);
     }

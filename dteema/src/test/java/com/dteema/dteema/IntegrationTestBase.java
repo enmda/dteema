@@ -14,11 +14,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.UUID;
 
-/**
- * Runs the real app on a random port against a temporary Postgres container, so tests never
- * touch the dev database. Real HTTP is used because error handling depends on the servlet
- * error dispatch, which MockMvc does not perform.
- */
+// Real HTTP and a temporary Postgres container
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 abstract class IntegrationTestBase {
 
@@ -76,7 +72,6 @@ abstract class IntegrationTestBase {
                 null);
     }
 
-    /** Registers a new user and returns an access token for it. */
     String newUserToken() throws Exception {
         String username = uniqueName();
         register(username, username + "@example.com");

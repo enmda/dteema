@@ -17,6 +17,7 @@ import java.util.UUID;
 public class SocialMediaPostResponse {
 
     private UUID id;
+    private String authorUsername;
     private String content;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

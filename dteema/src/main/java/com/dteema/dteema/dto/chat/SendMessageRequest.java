@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.UUID;
 
-/** One message, encrypted separately for every other device in the chat. */
+// One envelope per recipient device
 public record SendMessageRequest(
         @NotNull(message = "Message ID is required")
         UUID messageId,

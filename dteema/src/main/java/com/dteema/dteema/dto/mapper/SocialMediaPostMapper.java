@@ -17,6 +17,7 @@ public interface SocialMediaPostMapper {
     @Mapping(target = "updatedAt", ignore = true)
     SocialMediaPost toModel(CreateSocialMediaPostRequest request, User author);
 
+    @Mapping(target = "authorUsername", source = "author.username")
     SocialMediaPostResponse toResponse(SocialMediaPost post);
 
     default String trimContent(String content) {

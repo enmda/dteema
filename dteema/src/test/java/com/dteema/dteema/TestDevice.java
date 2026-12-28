@@ -20,7 +20,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-/** A client device with its own signing key. The other keys are random, as the server only stores them. */
 class TestDevice {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -104,7 +103,7 @@ class TestDevice {
         return base64(key);
     }
 
-    // Olm leaves out the base64 padding, so the tests do too.
+    // Unpadded, like Olm
     private static String base64(byte[] bytes) {
         return Base64.getEncoder().withoutPadding().encodeToString(bytes);
     }

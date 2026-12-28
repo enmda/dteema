@@ -173,6 +173,19 @@ class EncryptedChatIntegrationTest extends IntegrationTestBase {
     }
 
     @Test
+    void eachPersonSeesOnlyTheirOwnChats() throws Exception {
+        TestDevice alice = newUserDevice();
+        TestDevice bob = newUserDevice();
+        String shared = chatBetween(alice, bob);
+        String onlyAlice = newChat(alice);
+
+        assertThat(chatIds(alice)).containsExactly(onlyAlice, shared);
+        assertThat(chatIds(bob)).containsExactly(shared);
+        assertThat(chatIds(newUserDevice())).isEmpty();
+        assertThat(get("/api/chat/sessions", null).statusCode()).isEqualTo(401);
+    }
+
+    @Test
     void eachOneTimeKeyIsHandedOutOnceThenTheFallbackKeyIsUsed() throws Exception {
         TestDevice alice = newUserDevice();
         TestDevice bob = newUserDevice();
@@ -289,6 +302,11 @@ class EncryptedChatIntegrationTest extends IntegrationTestBase {
         return body(post("/api/chat/sessions", "", creator.accessToken)).get("sessionId").asString();
     }
 
+    private List<String> chatIds(TestDevice device) throws Exception {
+        JsonNode chats = body(get("/api/chat/sessions", device.accessToken));
+        return StreamSupport.stream(chats.spliterator(), false).map(chat -> chat.get("sessionId").asString()).toList();
+    }
+
     private String chatBetween(TestDevice first, TestDevice second) throws Exception {
         String chat = newChat(first);
         first.connect(http, port, chat);
@@ -297,7 +315,6 @@ class EncryptedChatIntegrationTest extends IntegrationTestBase {
         return chat;
     }
 
-    // The server registers a connection just after the handshake completes.
     private void waitUntilConnected() throws InterruptedException {
         Thread.sleep(300);
     }

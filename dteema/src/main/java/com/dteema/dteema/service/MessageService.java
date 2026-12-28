@@ -28,7 +28,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/** Stores and hands over encrypted messages. It never sees their content. */
 @Service
 @RequiredArgsConstructor
 public class MessageService {
@@ -40,7 +39,7 @@ public class MessageService {
     private final DeviceRepository deviceRepository;
     private final MessageEnvelopeRepository messageEnvelopeRepository;
 
-    /** The envelopes to deliver now, by recipient device. Empty when the message was already stored. */
+    // Envelopes by recipient device
     public record SentMessage(Instant createdAt, Map<UUID, EnvelopeResponse> envelopes) {
     }
 
@@ -49,7 +48,7 @@ public class MessageService {
         Session session = chatService.getSessionForParticipant(sessionId, sender);
         Device senderDevice = deviceService.getActiveDevice(senderDeviceId, sender);
 
-        // The client may resend after losing the connection before it got the confirmation.
+        // Resent message
         Optional<MessageEnvelope> alreadyStored = messageEnvelopeRepository
                 .findFirstBySenderDeviceIdAndMessageId(senderDeviceId, request.messageId());
         if (alreadyStored.isPresent()) {
@@ -75,7 +74,7 @@ public class MessageService {
                         .build())
                 .toList();
 
-        // Flush so Hibernate fills in createdAt before it is returned.
+        // Flush sets createdAt
         Map<UUID, EnvelopeResponse> stored = new HashMap<>();
         for (MessageEnvelope envelope : messageEnvelopeRepository.saveAllAndFlush(envelopes)) {
             stored.put(envelope.getRecipientDevice().getId(), toResponse(envelope));
@@ -100,7 +99,6 @@ public class MessageService {
         messageEnvelopeRepository.deleteReceived(deviceId, envelopeIds);
     }
 
-    /** Without this check, a device missing from the sender's list would silently never get the message. */
     private void requireExactRecipients(List<EnvelopeRequest> envelopes, Set<UUID> recipientIds) {
         Set<UUID> addressed = envelopes.stream().map(EnvelopeRequest::deviceId).collect(Collectors.toSet());
         if (addressed.size() != envelopes.size()) {

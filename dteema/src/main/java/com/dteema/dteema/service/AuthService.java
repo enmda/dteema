@@ -63,7 +63,7 @@ public class AuthService {
                 .build();
         log.info("User created: Device info:{}\nIp address:{}",deviceInfo,ipAddress);
 
-        // Simultaneous sign-ups can all pass the checks above, so the database constraint decides.
+        // Handles simultaneous sign-ups
         try {
             userRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException ex) {

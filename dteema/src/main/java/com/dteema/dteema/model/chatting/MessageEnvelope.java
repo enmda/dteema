@@ -8,10 +8,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * A message encrypted for one recipient device. The server cannot read it, and deletes it once
- * that device confirms it was received.
- */
+// Encrypted copy of a message for one device
 @Entity
 @Table(name = "message_envelopes")
 @Getter
@@ -25,7 +22,7 @@ public class MessageEnvelope {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    /** Chosen by the sender and shared by all envelopes of the same message. */
+    // Set by the sender
     @Column(name = "message_id", nullable = false)
     private UUID messageId;
 
@@ -41,7 +38,7 @@ public class MessageEnvelope {
     @JoinColumn(name = "recipient_device_id", nullable = false)
     private Device recipientDevice;
 
-    /** Olm message type: 0 starts an encrypted session, 1 continues one. */
+    // 0 = first message, 1 = normal
     @Column(nullable = false)
     private int type;
 

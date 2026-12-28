@@ -17,7 +17,6 @@ public interface OneTimeKeyRepository extends JpaRepository<OneTimeKey, UUID> {
     @Query("select k.keyId from OneTimeKey k where k.device.id = :deviceId")
     Set<String> findKeyIdsByDeviceId(@Param("deviceId") UUID deviceId);
 
-    /** Locks one key; keys being claimed by other requests are skipped, so no key is handed out twice. */
     @Query(value = """
             SELECT * FROM device_one_time_keys WHERE device_id = :deviceId
             LIMIT 1 FOR UPDATE SKIP LOCKED

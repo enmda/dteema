@@ -18,6 +18,6 @@ public class LoginRequest {
     @NotBlank(message = "Password is required")
     private String password;
 
-    /** Sent when logging in again on a device that is already registered, so it keeps its keys. */
+    // Optional
     private UUID deviceId;
 }

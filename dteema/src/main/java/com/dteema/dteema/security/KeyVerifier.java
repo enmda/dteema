@@ -13,15 +13,11 @@ import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
 import java.util.HexFormat;
 
-/**
- * Rejects malformed or wrongly signed public keys early. Clients must still check signatures
- * themselves, because end-to-end encryption means not having to trust this server.
- */
 @Component
 public class KeyVerifier {
 
     private static final int KEY_LENGTH = 32;
-    // Standard header that turns a raw 32-byte Ed25519 key into the X.509 format Java reads.
+    // X.509 header for raw Ed25519 keys
     private static final byte[] ED25519_X509_PREFIX = HexFormat.of().parseHex("302a300506032b6570032100");
 
     public void requireValidKey(String key) {

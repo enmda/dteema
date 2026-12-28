@@ -33,7 +33,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class DeviceService {
 
-    // Every message is encrypted once per device, so this also limits the size of a message.
+    // Also affects MAX_MESSAGE_CHARS in WebSocketConfig
     private static final int MAX_DEVICES_PER_USER = 5;
     private static final int MAX_ONE_TIME_KEYS = 200;
 
@@ -46,7 +46,6 @@ public class DeviceService {
 
     @Transactional
     public DeviceResponse register(RegisterDeviceRequest request, User user) {
-        // Links the device to this login, so removing the device also logs it out.
         RefreshToken login = refreshTokenRepository.findByToken(request.refreshToken())
                 .filter(token -> token.getUser().getId().equals(user.getId()) && !token.isExpired())
                 .orElseThrow(() -> new RefreshTokenException("Refresh token is not valid"));
@@ -105,7 +104,6 @@ public class DeviceService {
         return toResponse(device);
     }
 
-    /** Logs the device out and deletes its keys and undelivered messages. */
     @Transactional
     public void revoke(UUID deviceId, User user) {
         Device device = getActiveDevice(deviceId, user);
@@ -132,7 +130,6 @@ public class DeviceService {
                 .toList();
     }
 
-    /** Hands out one key per requested device, so the caller can start an encrypted session with it. */
     @Transactional
     public List<ClaimedKeyResponse> claimKeys(UUID sessionId, ClaimKeysRequest request, User user) {
         chatService.getSessionForParticipant(sessionId, user);
@@ -172,7 +169,7 @@ public class DeviceService {
     }
 
     private void addOneTimeKeys(Device device, List<SignedKeyRequest> keys) {
-        // Keys that are already stored are skipped, so a client can safely retry an upload.
+        // Skips keys already stored
         Set<String> knownKeyIds = oneTimeKeyRepository.findKeyIdsByDeviceId(device.getId());
         List<OneTimeKey> newKeys = new ArrayList<>();
         for (SignedKeyRequest key : keys) {

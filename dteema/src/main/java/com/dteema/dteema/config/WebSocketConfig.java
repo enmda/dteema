@@ -16,7 +16,7 @@ import org.springframework.web.socket.server.standard.ServletServerContainerFact
 @RequiredArgsConstructor
 public class WebSocketConfig implements WebSocketConfigurer {
 
-    // Fits the largest message: 9 other devices (5 per person) with 16384 characters each.
+    // 9 devices x 16384 characters
     private static final int MAX_MESSAGE_CHARS = 160 * 1024;
 
     private final ChatWebSocketHandler chatWebSocketHandler;
@@ -31,7 +31,7 @@ public class WebSocketConfig implements WebSocketConfigurer {
                 .setAllowedOriginPatterns("*");
     }
 
-    /** Tomcat's default of 8 KB is too small for a message encrypted for several devices. */
+    // Tomcat's default is 8 KB
     @Bean
     public ServletServerContainerFactoryBean webSocketContainer() {
         ServletServerContainerFactoryBean container = new ServletServerContainerFactoryBean();

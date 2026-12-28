@@ -26,7 +26,7 @@ When `oneTimeKeyCount` in `GET /api/devices` gets low, upload more with `POST /a
 
 ## 3. Send and receive
 
-Connect to `/ws/chat/{sessionId}?deviceId=<id>&access_token=<token>`. Connecting also joins the chat.
+Connect to `/ws/chat/{sessionId}?deviceId=<id>&access_token=<token>`. Connecting also joins the chat. `GET /api/chat/sessions` lists the chats a user is in, which a new device needs to know where to connect.
 
 Send one envelope for **every other device** in the chat, including your own other devices:
 

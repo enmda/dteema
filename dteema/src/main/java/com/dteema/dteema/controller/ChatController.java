@@ -1,5 +1,6 @@
 package com.dteema.dteema.controller;
 
+import com.dteema.dteema.dto.chat.ChatSessionResponse;
 import com.dteema.dteema.dto.chat.CreateChatSessionResponse;
 import com.dteema.dteema.dto.device.ChatDeviceResponse;
 import com.dteema.dteema.dto.device.ClaimKeysRequest;
@@ -34,6 +35,11 @@ public class ChatController {
     @ResponseStatus(HttpStatus.CREATED)
     public CreateChatSessionResponse createSession(@AuthenticationPrincipal User user) {
         return chatService.createSession(user);
+    }
+
+    @GetMapping("/sessions")
+    public List<ChatSessionResponse> getSessions(@AuthenticationPrincipal User user) {
+        return chatService.getSessions(user);
     }
 
     @GetMapping("/sessions/{sessionId}/devices")

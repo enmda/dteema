@@ -53,7 +53,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionEstablished(WebSocketSession webSocketSession) throws Exception {
-        // Several people can write to the same socket at once, which a plain session does not allow.
+        // Allows concurrent sends
         WebSocketSession socket = new ConcurrentWebSocketSessionDecorator(
                 webSocketSession, SEND_TIME_LIMIT_MS, SEND_BUFFER_LIMIT_BYTES);
         User user = currentUser(webSocketSession);
@@ -145,7 +145,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
             try {
                 send(connection.socket(), new WebSocketEnvelopeResponse("MESSAGE", envelope));
             } catch (Exception ex) {
-                // The envelope stays stored, so the device gets it when it asks for pending messages.
+                // Still stored as pending
                 log.warn("Could not deliver an envelope live: {}", ex.getMessage());
             }
         }

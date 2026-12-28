@@ -1,5 +1,6 @@
 package com.dteema.dteema.service;
 
+import com.dteema.dteema.dto.chat.ChatSessionResponse;
 import com.dteema.dteema.dto.chat.CreateChatSessionResponse;
 import com.dteema.dteema.exception.ChatSessionFullException;
 import com.dteema.dteema.exception.ChatSessionNotFoundException;
@@ -13,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -38,6 +40,14 @@ public class ChatService {
         return CreateChatSessionResponse.builder()
                 .sessionId(session.getId())
                 .build();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ChatSessionResponse> getSessions(User user) {
+        return sessionParticipantRepository.findByUserIdOrderByJoinedAtDesc(user.getId())
+                .stream()
+                .map(participant -> new ChatSessionResponse(participant.getSession().getId()))
+                .toList();
     }
 
     @Transactional

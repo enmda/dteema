@@ -4,7 +4,6 @@ import lombok.Builder;
 
 import java.util.UUID;
 
-/** fallback is true when the device had no one-time keys left. */
 @Builder
 public record ClaimedKeyResponse(
         UUID deviceId,

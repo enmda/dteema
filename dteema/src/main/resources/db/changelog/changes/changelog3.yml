@@ -106,7 +106,7 @@ databaseChangeLog:
             constraintName: fk_refresh_tokens_device
             referencedTableName: user_devices
             referencedColumnNames: id
-  # The app no longer uses this plain-text table. If it holds messages it is kept, so nothing is lost silently.
+  # Kept if it still has messages
   - changeSet:
       id: drop plain text messages table if empty
       author: enmda
